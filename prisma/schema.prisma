@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+model Pescador {
+  id        String    @id @default(uuid())
+  nome      String
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  entradas  Entrada[]
+
+  @@map("pescadores")
+}
+
+enum TipoMercadoria {
+  ENTRADA
+  SAIDA
+}
+
+model Mercadoria {
+  id        String          @id @default(uuid())
+  nome      String
+  valor     Decimal         @db.Decimal(10, 2)
+  tipo      TipoMercadoria
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  entradas  Entrada[]
+
+  @@map("mercadorias")
+}
+
+model Entrada {
+  id           String     @id @default(uuid())
+  pescadorId   String     @map("pescador_id")
+  mercadoriaId String     @map("mercadoria_id")
+  quantidade   Int
+  dataEntrada  DateTime   @map("data_entrada")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  
+  pescador     Pescador   @relation(fields: [pescadorId], references: [id], onDelete: Cascade)
+  mercadoria   Mercadoria @relation(fields: [mercadoriaId], references: [id], onDelete: Cascade)
+
+  @@map("entradas")
+}

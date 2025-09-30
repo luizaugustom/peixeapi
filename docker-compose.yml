@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: peixeapi
+      POSTGRES_PASSWORD: senha123
+      POSTGRES_DB: peixeapi_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - peixeapi_network
+
+  app:
+    build: .
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://peixeapi:senha123@postgres:5432/peixeapi_db?schema=public"
+      JWT_SECRET: "jwt_secret_super_seguro_mude_em_producao"
+    depends_on:
+      - postgres
+    networks:
+      - peixeapi_network
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  postgres_data:
+
+networks:
+  peixeapi_network:
+    driver: bridge
